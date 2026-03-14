@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Universal Data Report Generator</title>
+    
+    <!-- Tailwind CSS (via CDN) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- FontAwesome configuration -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Custom configuration for Tailwind -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#6366f1',
+                        secondary: '#ec4899',
+                    },
+                    animation: {
+                        'gradient-x': 'gradient-x 15s ease infinite',
+                    },
+                    keyframes: {
+                        'gradient-x': {
+                            '0%, 100%': {
+                                'background-size': '200% 200%',
+                                'background-position': 'left center'
+                            },
+                            '50%': {
+                                'background-size': '200% 200%',
+                                'background-position': 'right center'
+                            },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Hide default file input entirely */
+        input[type="file"] {
+            display: none;
+        }
+        
+        /* Glassmorphism utility */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500 animate-gradient-x text-gray-800 font-sans min-h-screen flex flex-col selection:bg-pink-300 selection:text-pink-900">
+
+    <!-- Minimal Header (Transparent/Glass) -->
+    <nav class="bg-white/10 backdrop-blur-md border-b border-white/20">
+        <div class="max-w-7xl mx-auto px-6 lg:px-8">
+            <div class="flex justify-between h-20 items-center">
+                <div class="flex items-center">
+                    <div class="bg-white p-2 rounded-lg shadow-lg mr-4">
+                        <i class="fa-solid fa-chart-pie text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 to-pink-500 text-3xl"></i>
+                    </div>
+                    <span class="font-extrabold text-2xl text-white tracking-tight drop-shadow-md">Report<span class="text-pink-300">Gen</span> AI</span>
+                </div>
+                <div class="flex items-center">
+                    <span class="px-4 py-1 rounded-full bg-white/20 text-white text-sm font-semibold tracking-wider uppercase backdrop-blur-sm border border-white/30 drop-shadow">
+                        Universal Engine
+                    </span>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content Area -->
+    <main class="flex-grow flex flex-col items-center justify-center p-6 md:p-12">
+        
+        <!-- The Central Large Glass Card -->
+        <div class="glass-card rounded-2xl shadow-2xl p-10 md:p-14 w-full max-w-3xl transform transition-all hover:scale-[1.01] hover:shadow-pink-500/20 duration-500">
+            
+            <div class="text-center mb-10">
+                <h1 class="text-4xl md:text-5xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-indigo-700 to-pink-600 tracking-tight mb-4 drop-shadow-sm">
+                    Automated Data Intelligence
+                </h1>
+                <p class="text-lg md:text-xl text-gray-600 font-medium">
+                    Upload any structured CSV or Excel file to instantly generate a stunning, executive-ready PDF analysis.
+                </p>
+            </div>
+            
+            <form id="upload-form" action="/generate" method="post" enctype="multipart/form-data" class="space-y-8">
+                
+                <!-- Report Title Input -->
+                <div class="space-y-6">
+                    <div class="space-y-2">
+                        <label for="report-title" class="block text-lg font-bold text-gray-800">
+                            Report Title <span class="text-gray-400 font-normal text-base ml-1">(Optional)</span>
+                        </label>
+                        <div class="relative rounded-xl shadow-sm">
+                            <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                                <i class="fa-solid fa-pen text-indigo-400 text-lg"></i>
+                            </div>
+                            <input type="text" id="report-title" name="report_title" 
+                                class="focus:ring-pink-500 focus:border-pink-500 block w-full pl-12 text-lg border-gray-300 rounded-xl py-4 bg-white/90 shadow-inner transition-all hover:bg-white" 
+                                placeholder="e.g. Q4 Global Revenue Analysis">
+                        </div>
+                    </div>
+
+                    <!-- Report Description Input -->
+                    <div class="space-y-2">
+                        <label for="report-description" class="block text-lg font-bold text-gray-800">
+                            Dataset Description <span class="text-gray-400 font-normal text-base ml-1">(Optional)</span>
+                        </label>
+                        <div class="relative rounded-xl shadow-sm">
+                            <textarea id="report-description" name="report_description" rows="3"
+                                class="focus:ring-pink-500 focus:border-pink-500 block w-full p-4 text-base border-gray-300 rounded-xl bg-white/90 shadow-inner transition-all hover:bg-white" 
+                                placeholder="Write a short summary about the particular dataset you are uploading..."></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Drag & Drop Zone -->
+                <div class="space-y-2">
+                    <label class="block text-lg font-bold text-gray-800">
+                        Upload Dataset
+                    </label>
+                    
+                    <!-- We use an explicit wrapping div that acts as the big button -->
+                    <div id="drop-zone" class="relative group mt-1 flex justify-center px-6 pt-10 pb-12 border-4 border-indigo-200 border-dashed rounded-2xl bg-indigo-50/50 hover:bg-indigo-100 hover:border-indigo-400 cursor-pointer transition-all duration-300" onclick="document.getElementById('file-upload').click()">
+                        
+                        <div class="space-y-3 text-center pointer-events-none">
+                            <i id="upload-icon" class="fa-solid fa-cloud-arrow-up text-6xl text-indigo-300 group-hover:text-indigo-500 group-hover:-translate-y-1 transition-all duration-300 mb-4 drop-shadow-sm"></i>
+                            
+                            <div class="flex text-lg justify-center text-gray-700 font-medium">
+                                <span class="text-indigo-600 font-bold underline decoration-2 underline-offset-4 mr-1">Click to browse</span> 
+                                <span>or drag and drop</span>
+                            </div>
+                            <p id="file-name" class="text-sm text-gray-500 font-semibold mt-4 bg-white/60 inline-block px-4 py-1 rounded-full border border-gray-200">
+                                Supports .CSV and .XLSX (Max 15MB)
+                            </p>
+                        </div>
+                        
+                        <!-- The actual hidden input -->
+                        <input id="file-upload" name="file" type="file" accept=".csv, .xlsx, .xls">
+                    </div>
+                </div>
+
+                <!-- Generate Button -->
+                <div class="pt-4">
+                    <button type="submit" id="generate-btn" disabled
+                        class="w-full flex justify-center items-center py-4 px-8 border border-transparent rounded-xl shadow-xl text-xl font-extrabold text-white bg-gradient-to-r from-indigo-600 to-pink-500 hover:from-indigo-500 hover:to-pink-400 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-pink-500 disabled:opacity-50 disabled:from-gray-400 disabled:to-gray-500 disabled:cursor-not-allowed transition-all duration-300 transform hover:-translate-y-1 hover:shadow-pink-500/30">
+                        <i id="btn-icon" class="fa-solid fa-wand-magic-sparkles mr-3 text-2xl"></i>
+                        <span id="btn-text" class="tracking-wide">Generate Secure PDF</span>
+                    </button>
+                    <p class="text-center text-xs text-gray-500 mt-3 font-medium"><i class="fa-solid fa-shield-halved mr-1 text-green-500"></i> Processed entirely in-memory. Files are never saved to disk.</p>
+                </div>
+            </form>
+
+        </div>
+    </main>
+
+    <!-- Interactive Logic -->
+    <script>
+        const fileInput = document.getElementById('file-upload');
+        const fileNameDisplay = document.getElementById('file-name');
+        const generateBtn = document.getElementById('generate-btn');
+        const uploadIcon = document.getElementById('upload-icon');
+        const dropZone = document.getElementById('drop-zone');
+        const btnText = document.getElementById('btn-text');
+        const btnIcon = document.getElementById('btn-icon');
+
+        /* --- Drag and Drop Handling --- */
+        
+        // Prevent default browser behaviors
+        ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+            dropZone.addEventListener(eventName, preventDefaults, false);
+            document.body.addEventListener(eventName, preventDefaults, false);
+        });
+
+        function preventDefaults(e) {
+            e.preventDefault();
+            e.stopPropagation();
+        }
+
+        // Highlight drop zone when dragging over it
+        ['dragenter', 'dragover'].forEach(eventName => {
+            dropZone.addEventListener(eventName, highlight, false);
+        });
+
+        // Unhighlight when dragging leaves
+        ['dragleave', 'drop'].forEach(eventName => {
+            dropZone.addEventListener(eventName, unhighlight, false);
+        });
+
+        function highlight(e) {
+            dropZone.classList.add('border-pink-500', 'bg-pink-50');
+            dropZone.classList.remove('border-indigo-200', 'bg-indigo-50/50');
+            uploadIcon.classList.replace('text-indigo-300', 'text-pink-500');
+            uploadIcon.classList.add('scale-110');
+        }
+
+        function unhighlight(e) {
+            if (fileInput.files.length === 0) {
+                dropZone.classList.add('border-indigo-200', 'bg-indigo-50/50');
+                dropZone.classList.remove('border-pink-500', 'bg-pink-50');
+                uploadIcon.classList.replace('text-pink-500', 'text-indigo-300');
+                uploadIcon.classList.remove('scale-110');
+            }
+        }
+
+        // Handle dropped files
+        dropZone.addEventListener('drop', handleDrop, false);
+
+        function handleDrop(e) {
+            const dt = e.dataTransfer;
+            const files = dt.files;
+            
+            if (files && files.length > 0) {
+                // Manually assign files to the input element
+                fileInput.files = files;
+                // Dispatch change event to update the UI
+                fileInput.dispatchEvent(new Event('change'));
+            }
+        }
+
+        /* --- File Selection UI Update --- */
+        
+        fileInput.addEventListener('change', function() {
+            if (this.files && this.files.length > 0) {
+                const file = this.files[0];
+                
+                // Update text
+                fileNameDisplay.textContent = `Selected: ${file.name} (${(file.size / 1024).toFixed(1)} KB)`;
+                fileNameDisplay.classList.replace('text-gray-500', 'text-indigo-700');
+                fileNameDisplay.classList.add('bg-indigo-100', 'border-indigo-300');
+                
+                // Update Icon
+                uploadIcon.className = "fa-solid fa-file-circle-check text-6xl text-emerald-500 mb-4 drop-shadow-md transform scale-110";
+                
+                // Update border and background
+                dropZone.className = "relative group mt-1 flex justify-center px-6 pt-10 pb-12 border-4 border-emerald-400 border-solid rounded-2xl bg-emerald-50 cursor-pointer transition-all duration-300 shadow-inner";
+                
+                // Enable generator button
+                generateBtn.disabled = false;
+            } else {
+                // Reset state
+                fileNameDisplay.textContent = 'Supports .CSV and .XLSX (Max 15MB)';
+                fileNameDisplay.classList.replace('text-indigo-700', 'text-gray-500');
+                fileNameDisplay.classList.remove('bg-indigo-100', 'border-indigo-300');
+                
+                uploadIcon.className = "fa-solid fa-cloud-arrow-up text-6xl text-indigo-300 group-hover:text-indigo-500 group-hover:-translate-y-1 transition-all duration-300 mb-4 drop-shadow-sm";
+                
+                dropZone.className = "relative group mt-1 flex justify-center px-6 pt-10 pb-12 border-4 border-indigo-200 border-dashed rounded-2xl bg-indigo-50/50 hover:bg-indigo-100 hover:border-indigo-400 cursor-pointer transition-all duration-300";
+                
+                generateBtn.disabled = true;
+            }
+        });
+
+        /* --- Form Submission UI Update --- */
+        
+        document.getElementById('upload-form').addEventListener('submit', function() {
+            // Lock the button and change to a loading spinner
+            generateBtn.classList.add('cursor-wait', 'opacity-90', 'scale-[0.98]');
+            btnText.innerText = 'Analyzing Data & Generating...';
+            btnIcon.className = "fa-solid fa-circle-notch fa-spin mr-3 text-2xl";
+            
+            // Revert back after a few seconds (assuming the browser starts the download)
+            setTimeout(() => {
+                generateBtn.classList.remove('cursor-wait', 'opacity-90', 'scale-[0.98]');
+                btnText.innerText = 'Generate Secure PDF';
+                btnIcon.className = "fa-solid fa-wand-magic-sparkles mr-3 text-2xl";
+            }, 3000);
+        });
+    </script>
+</body>
+</html>
